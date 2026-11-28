@@ -923,24 +923,31 @@ var s = QUESTIONS[qi].options[ai].s;
 Object.keys(s).forEach(function (k) { sum[k] += s[k]; cnt[k] += 1;});
 });
 var user = {};
-DIM_KEYS.forEach(function (k) { user[k] = cnt[k]? sum[k] / cnt[k]: 5;});
+DIM_KEYS.forEach(function (k) {
+// 每维先混入 2 个中性样本：有的维度只被一两道题命中，不这样做会被单题带偏；
+// 再把偏离中点的程度放大 1.7 倍，让鲜明的性格真正拉开差距（旧算法所有人的画像都挤在中间）
+var adj = (sum[k] + 10) / (cnt[k] + 2);
+user[k] = Math.max(0, Math.min(10, 5 + (adj - 5) * 1.7));
+});
 
 var scored = CITIES.map(function (city) {
-var tot = 0;
+// 用均方根距离代替平均绝对差：某一维气场严重不合会被明显扣分；
+// 再用非线性换算把分数区间拉开（旧公式 52+契合度×44 把所有结果都压在 88–94 分）
+var se = 0;
 DIM_KEYS.forEach(function (k) {
-tot += 1 - Math.abs(user[k] - city.profile[k]) / 10;
+var d = user[k] - city.profile[k];
+se += d * d;
 });
-var score01 = tot / DIM_KEYS.length;
-var pct = Math.round(52 + score01 * 44);
-pct = Math.max(55, Math.min(97, pct));
+var rmse = Math.sqrt(se / DIM_KEYS.length);
+var pct = Math.round(99 - rmse * 9 - rmse * rmse * 1.2);
+pct = Math.max(15, Math.min(98, pct));
 return { city: city, pct: pct};
 });
 scored.sort(function (a, b) { return b.pct - a.pct;});
-// 保证前三名分数递减且不重复得太假
+// 保证前五名分数严格递减，不出现并列
 for (var i = 1; i < 5; i++) {
 if (scored[i].pct >= scored[i - 1].pct) scored[i].pct = scored[i - 1].pct - 1;
 }
-for (var j = 1; j < 5; j++) { if (scored[j].pct >= scored[j-1].pct) scored[j].pct = scored[j-1].pct - 1; }
 return { top: scored[0], top3: scored.slice(0, 5), top5: scored.slice(0, 5), worst: scored[scored.length-1], user: user};
 }
 
