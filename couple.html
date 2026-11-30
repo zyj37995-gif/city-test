@@ -13,36 +13,41 @@ h1{text-align:center;color:#ff4d6d;margin:10px 0 4px;font-size:26px}
 .sub{text-align:center;color:#999;font-size:13px;margin-bottom:14px}
 .card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 4px 20px rgba(255,77,109,.12);margin-bottom:12px}
 label{font-size:13px;color:#888}
-input{width:100%;padding:12px;border:2px solid #ffd6e0;border-radius:10px;font-size:16px;margin:6px 0 10px;outline:none}
-input:focus{border-color:#ff4d6d}
+input,select{width:100%;padding:12px;border:2px solid #ffd6e0;border-radius:10px;font-size:16px;margin:6px 0 10px;outline:none;background:#fff}
+input:focus,select:focus{border-color:#ff4d6d}
 button{width:100%;padding:14px;border:none;border-radius:12px;background:#ff4d6d;color:#fff;font-size:16px;font-weight:600;cursor:pointer;margin:6px 0}
 button:active{opacity:.85}
 button:disabled{background:#ccc}
 .btn2{background:#fff;color:#ff4d6d;border:2px solid #ff4d6d}
-.tabs{display:flex;gap:8px;margin:10px 0}
-.tabs button{flex:1;padding:10px 4px;font-size:14px;background:#ffe0e8;color:#c9184a}
-.tabs button.on{background:#ff4d6d;color:#fff}
+.row{display:flex;gap:8px}
+.row button{flex:1}
 .code{font-size:34px;font-weight:800;letter-spacing:6px;text-align:center;color:#ff4d6d;margin:10px 0}
 .status{text-align:center;font-size:14px;color:#666;margin:8px 0;min-height:20px}
 .turn{text-align:center;font-weight:700;color:#c9184a;margin:8px 0}
 .big{font-size:20px;text-align:center;line-height:1.6;padding:18px 8px;min-height:90px;display:flex;align-items:center;justify-content:center}
 .board{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
-.cell{aspect-ratio:1;border-radius:10px;background:#ffeef5;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:#888;padding:2px;text-align:center;position:relative}
+.cell{aspect-ratio:1;border-radius:10px;background:#ffeef5;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:#888;padding:2px;text-align:center}
 .cell.task{background:#ffe0e8;color:#c9184a}
 .cell .p{font-size:18px;line-height:1}
 .dice{font-size:44px;text-align:center;margin:6px 0}
 .jumpbar{height:18px;background:#ffe0e8;border-radius:9px;overflow:hidden;margin:10px 0}
-.jumpfill{height:100%;width:0;background:#ff4d6d;transition:width .05s}
+.jumpfill{height:100%;width:0;background:#ff4d6d}
 .score{display:flex;justify-content:space-between;font-size:15px;margin:8px 0}
 .log{font-size:13px;color:#888;text-align:center;min-height:18px}
 .hidden{display:none}
-small{color:#aaa}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.grid3 button{padding:20px 4px;font-size:22px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.grid4 button{padding:16px 2px;font-size:20px}
+.numgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
+.numgrid button{padding:12px 2px;font-size:15px}
+.opt button{background:#ffe0e8;color:#c9184a}
 </style>
 </head>
 <body>
 <div class="wrap">
 <h1>💕 情侣小游戏</h1>
-<div class="sub">两个人各用自己手机 · 输入房间码联机</div>
+<div class="sub">两个人各用自己手机 · 输入房间码联机 · 共13个游戏</div>
 
 <div id="lobby" class="card">
 <label>你的名字</label>
@@ -66,33 +71,49 @@ small{color:#aaa}
 <div class="card">
 <div class="score"><span id="p1name">玩家1</span><span>VS</span><span id="p2name">玩家2</span></div>
 <div class="turn" id="turnText"></div>
-<div class="tabs">
-<button data-g="truth" class="on">真心话大冒险</button>
-<button data-g="chess">情侣飞行棋</button>
-<button data-g="jump">双人跳一跳</button>
-</div>
-</div>
-
-<div id="g-truth" class="card">
-<div class="big" id="truthText">轮到你时点下面抽牌</div>
-<button id="drawBtn">抽一张</button>
-<div class="log" id="truthLog"></div>
-</div>
-
-<div id="g-chess" class="card hidden">
-<div class="board" id="board"></div>
-<div class="dice" id="diceText">🎲</div>
-<button id="rollBtn">掷骰子</button>
-<div class="log" id="chessLog"></div>
+<label>选游戏</label>
+<select id="gameSel">
+<option value="truth">真心话大冒险</option>
+<option value="chess">情侣飞行棋</option>
+<option value="jump">双人跳一跳</option>
+<option value="rps">石头剪刀布</option>
+<option value="dice">骰子比大小</option>
+<option value="ttt">井字棋</option>
+<option value="bomb">数字炸弹</option>
+<option value="guess">猜数字</option>
+<option value="memory">记忆翻牌</option>
+<option value="quiz">抢答算术</option>
+<option value="sync">默契考验</option>
+<option value="idiom">成语接龙</option>
+<option value="wheel">幸运转盘</option>
+</select>
 </div>
 
-<div id="g-jump" class="card hidden">
-<div class="score"><span id="jumpScore"></span></div>
-<div class="big" id="jumpText">按住按钮蓄力，松开起跳，跳得远得分高</div>
-<div class="jumpbar"><div class="jumpfill" id="jumpFill"></div></div>
-<button id="jumpBtn">按住蓄力</button>
-<div class="log" id="jumpLog"></div>
-</div>
+<div id="g-truth" class="card"><div class="big" id="truthText"></div><button id="drawBtn">抽一张</button><div class="log" id="truthLog"></div></div>
+
+<div id="g-chess" class="card hidden"><div class="board" id="board"></div><div class="dice" id="diceText">🎲</div><button id="rollBtn">掷骰子</button><div class="log" id="chessLog"></div></div>
+
+<div id="g-jump" class="card hidden"><div class="score"><span id="jumpScore"></span></div><div class="big" id="jumpText"></div><div class="jumpbar"><div class="jumpfill" id="jumpFill"></div></div><button id="jumpBtn">按住蓄力</button><div class="log" id="jumpLog"></div></div>
+
+<div id="g-rps" class="card hidden"><div class="big" id="rpsText">两个人同时出，输的人做小任务</div><div class="row"><button data-rps="✊">✊ 石头</button><button data-rps="✌️">✌️ 剪刀</button><button data-rps="✋">✋ 布</button></div><div class="log" id="rpsLog"></div></div>
+
+<div id="g-dice" class="card hidden"><div class="big" id="diceGameText">轮流掷骰子，谁大谁赢一分，先到5分胜</div><button id="diceBtn">掷骰子</button><div class="log" id="diceGameLog"></div></div>
+
+<div id="g-ttt" class="card hidden"><div class="big" id="tttText">轮流落子，先连成一线赢</div><div class="grid3" id="tttGrid"></div><div class="log" id="tttLog"></div></div>
+
+<div id="g-bomb" class="card hidden"><div class="big" id="bombText">1-50里藏了个炸弹，轮流选数，踩中输</div><div class="numgrid" id="bombGrid"></div><div class="log" id="bombLog"></div></div>
+
+<div id="g-guess" class="card hidden"><div class="big" id="guessText">猜1-100的数，轮流猜，我说大了还是小了</div><input id="guessInput" type="number" placeholder="输入数字"><button id="guessBtn">猜</button><div class="log" id="guessLog"></div></div>
+
+<div id="g-memory" class="card hidden"><div class="big" id="memoryText">翻两张，配对成功得分</div><div class="grid4" id="memoryGrid"></div><div class="log" id="memoryLog"></div></div>
+
+<div id="g-quiz" class="card hidden"><div class="big" id="quizText"></div><input id="quizInput" type="number" placeholder="答案"><button id="quizBtn">答题</button><div class="log" id="quizLog"></div></div>
+
+<div id="g-sync" class="card hidden"><div class="big" id="syncText"></div><div class="opt" id="syncOpts"></div><div class="log" id="syncLog"></div></div>
+
+<div id="g-idiom" class="card hidden"><div class="big" id="idiomText"></div><input id="idiomInput" placeholder="输入四字成语"><button id="idiomBtn">接龙</button><div class="log" id="idiomLog"></div></div>
+
+<div id="g-wheel" class="card hidden"><div class="big" id="wheelText">转一下，抽个小任务做</div><button id="wheelBtn">转转盘</button><div class="log" id="wheelLog"></div></div>
 
 <button id="restartBtn" class="btn2">重开一局</button>
 </div>
@@ -100,18 +121,32 @@ small{color:#aaa}
 
 <script>
 const $=id=>document.getElementById(id);
-let peer=null, conn=null, isHost=false, myIdx=0;
-let state=null;
+let peer=null, conn=null, isHost=false, myIdx=0, state=null;
 
 const TRUTH=["第一次见我心动是什么时候？","我做什么你最开心？","你最想和我去哪？","我最可爱的地方是什么？","你偷偷为我做过什么？","我们第一次约会你紧张吗？","你最想我改的小毛病？","如果中彩票先带我去哪？","你觉得我们最配的地方？","哪一刻你觉得就是我了？","你最想收到我什么礼物？","说一个我的优点不许重复","你梦见过我吗？","我们老了想住哪？","你最怕我生气什么？","夸我一句不许敷衍","你手机里存我照片吗？","最想和我做的事？"];
-const DARE=["模仿我说话30秒","给我唱一首歌","发一张自拍","说三句土味情话","学猫叫","给我跳个舞","说十遍我爱你","模仿我生气","给我讲个笑话","做十个深蹲","用撒娇语气说话","给我按摩肩膀","学我笑","说一个秘密","给我比心拍照","唱情歌一句","学狗狗叫","夸我十句"];
+const DARE=["模仿我说话30秒","给我唱一首歌","发一张自拍","说三句土味情话","学猫叫","给我跳个舞","说十遍我爱你","模仿我生气","给我讲个笑话","做十个深蹲","用撒娇语气说话","给我按摩肩膀","学我笑","说一个秘密","给我比心拍照","唱情歌一句","学狗狗叫","夸我十句","抱抱一分钟不许松手","亲我一下","给我捶背","撒娇说想你了","对视十秒不许笑","牵手散步","给我喂一口吃的","学我撒娇的样子"];
 const TASKS={3:"抱抱30秒",6:"亲一下",9:"说一句情话",12:"给对方按摩",15:"真心话一题",18:"背对方走3步",20:"终点！亲一下庆祝"};
+const WHEEL=["抱抱一分钟","亲一下","说十遍想你","给对方按摩肩膀","撒娇说话一分钟","对视十秒","牵手","说一句土味情话","学猫叫","唱一句情歌","比心拍照","夸对方十句"];
+const SYNCQ=[["更喜欢哪种约会？",["看电影","逛街","吃饭","宅家"]],["奶茶选哪个？",["珍珠奶茶","果茶","咖啡","柠檬水"]],["周末想干嘛？",["睡懒觉","出去玩","打游戏","看剧"]],["最想去哪旅游？",["海边","山里","古镇","大城市"]],["我生气时你会？",["哄我","讲道理","买好吃的","抱抱"]],["最喜欢的季节？",["春","夏","秋","冬"]]];
+const MEM=["🍎","🍌","🍇","🍓","🍑","🍒"];
 
+function shuffled(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function newQuiz(){const a=2+Math.floor(Math.random()*20),b=2+Math.floor(Math.random()*20),op=Math.random()<0.5?"+":"×";return {q:a+" "+op+" "+b+" = ?",ans:op==="+"?a+b:a*b};}
 function newState(p1,p2){
   return {players:[p1,p2],turn:0,game:"truth",
     truth:{text:"轮到你时点下面抽牌",used:[],log:""},
     chess:{pos:[0,0],dice:"🎲",log:"",winner:null},
-    jump:{score:[0,0],round:[0,0],text:"按住按钮蓄力，松开起跳",log:""}};
+    jump:{score:[0,0],round:[0,0],text:"按住按钮蓄力，松开起跳",log:""},
+    rps:{picks:[null,null],text:"两个人同时出，输的人做小任务",log:"",score:[0,0]},
+    dice:{last:[null,null],score:[0,0],text:"轮流掷骰子，谁大谁赢一分，先到5分胜",log:""},
+    ttt:{cells:Array(9).fill(""),text:"轮流落子，先连成一线赢",log:"",winner:null},
+    bomb:{bomb:1+Math.floor(Math.random()*50),picked:[],text:"1-50里藏了个炸弹，轮流选数，踩中输",log:"",over:false},
+    guess:{target:1+Math.floor(Math.random()*100),text:"猜1-100的数，轮流猜",log:"",over:false},
+    memory:{cards:shuffled([...MEM,...MEM]),open:[],matched:[],score:[0,0],text:"翻两张，配对成功得分",log:""},
+    quiz:{...newQuiz(),score:[0,0],log:"轮流答题，答对得1分"},
+    sync:{qi:0,picks:[null,null],score:0,text:SYNCQ[0][0],log:"两个人同时选，看看默契"},
+    idiom:{last:"心想事成",text:"上一个：心想事成，接最后一个字开头的成语",log:""},
+    wheel:{text:"转一下，抽个小任务做",log:""}};
 }
 function sync(){ if(conn&&conn.open) conn.send({type:"state",state}); render(); }
 function sendAction(a){ if(isHost){ applyAction(a,0); } else if(conn&&conn.open){ conn.send({type:"action",action:a}); } }
@@ -120,13 +155,40 @@ function applyAction(a,fromIdx){
   if(!state) return;
   if(a.kind==="restart"){ state=newState(state.players[0],state.players[1]); sync(); return; }
   if(a.kind==="switch"){ state.game=a.game; sync(); return; }
-  if(fromIdx!==state.turn && a.kind!=="restart") return;
+  // simultaneous games
+  if(a.kind==="rps"){
+    state.rps.picks[fromIdx]=a.pick;
+    if(state.rps.picks[0]&&state.rps.picks[1]){
+      const [x,y]=state.rps.picks; const win={"✊":"✌️","✌️":"✋","✋":"✊"};
+      let res="平局";
+      if(win[x]===y){res=state.players[0]+" 赢了，"+state.players[1]+" 做个小任务："+WHEEL[Math.floor(Math.random()*WHEEL.length)]; state.rps.score[0]++;}
+      else if(win[y]===x){res=state.players[1]+" 赢了，"+state.players[0]+" 做个小任务："+WHEEL[Math.floor(Math.random()*WHEEL.length)]; state.rps.score[1]++;}
+      state.rps.text=state.players[0]+" "+x+" vs "+y+" "+state.players[1]+"："+res;
+      state.rps.log="比分 "+state.rps.score[0]+" : "+state.rps.score[1];
+      state.rps.picks=[null,null];
+    } else state.rps.text=state.players[fromIdx]+" 已出，等对方…";
+    sync(); return;
+  }
+  if(a.kind==="syncpick"){
+    state.sync.picks[fromIdx]=a.pick;
+    if(state.sync.picks[0]!==null&&state.sync.picks[1]!==null){
+      const same=state.sync.picks[0]===state.sync.picks[1];
+      if(same) state.sync.score++;
+      const opts=SYNCQ[state.sync.qi][1];
+      state.sync.log=(same?"💕 一样！默契+1 ":"不一样 ")+state.players[0]+"选"+opts[state.sync.picks[0]]+"，"+state.players[1]+"选"+opts[state.sync.picks[1]]+"（默契分 "+state.sync.score+"）";
+      state.sync.qi=(state.sync.qi+1)%SYNCQ.length;
+      state.sync.text=SYNCQ[state.sync.qi][0];
+      state.sync.picks=[null,null];
+    } else state.sync.log=state.players[fromIdx]+" 已选，等对方…";
+    sync(); return;
+  }
+  if(fromIdx!==state.turn) return;
   if(a.kind==="draw"){
-    const pool=[...TRUTH.map(t=>({k:"真心话",t})),...DARE.map(t=>({k:"大冒险",t}))].filter((_,i)=>!state.truth.used.includes(i));
+    const all=[...TRUTH.map(t=>({k:"真心话",t})),...DARE.map(t=>({k:"大冒险",t}))];
+    const pool=all.filter((_,i)=>!state.truth.used.includes(i));
     if(!pool.length){ state.truth.text="牌抽完了，重开一局吧"; sync(); return; }
     const pick=pool[Math.floor(Math.random()*pool.length)];
-    const idx=[...TRUTH,...DARE].indexOf(pick.t);
-    state.truth.used.push(idx);
+    state.truth.used.push(all.indexOf(pick));
     state.truth.text=pick.k+"："+pick.t;
     state.truth.log=state.players[state.turn]+" 抽到了";
     state.turn=1-state.turn; sync();
@@ -134,8 +196,7 @@ function applyAction(a,fromIdx){
   if(a.kind==="roll"){
     const d=1+Math.floor(Math.random()*6);
     state.chess.dice="🎲 "+d;
-    let p=state.chess.pos[state.turn]+d;
-    if(p>20)p=20-(p-20);
+    let p=state.chess.pos[state.turn]+d; if(p>20)p=20-(p-20);
     state.chess.pos[state.turn]=p;
     state.chess.log=state.players[state.turn]+" 掷了"+d+"，到第"+p+"格"+(TASKS[p]?"："+TASKS[p]:"");
     if(p===20){ state.chess.winner=state.turn; state.chess.log="🏆 "+state.players[state.turn]+" 赢了！"; }
@@ -143,11 +204,9 @@ function applyAction(a,fromIdx){
     sync();
   }
   if(a.kind==="jump"){
-    const dist=a.dist; // 0-100
-    const pts=Math.round(dist/10);
-    state.jump.score[state.turn]+=pts;
-    state.jump.round[state.turn]++;
-    state.jump.text=state.players[state.turn]+" 跳了 "+dist+"，得 "+pts+" 分";
+    const pts=Math.round(a.dist/10);
+    state.jump.score[state.turn]+=pts; state.jump.round[state.turn]++;
+    state.jump.text=state.players[state.turn]+" 跳了 "+a.dist+"，得 "+pts+" 分";
     state.jump.log="比分 "+state.jump.score[0]+" : "+state.jump.score[1];
     if(state.jump.round[0]>=3&&state.jump.round[1]>=3){
       const w=state.jump.score[0]===state.jump.score[1]?"平局":(state.jump.score[0]>state.jump.score[1]?state.players[0]:state.players[1])+" 赢了";
@@ -155,40 +214,100 @@ function applyAction(a,fromIdx){
     }
     state.turn=1-state.turn; sync();
   }
+  if(a.kind==="dice"){
+    const d=1+Math.floor(Math.random()*6);
+    state.dice.last[state.turn]=d;
+    if(state.dice.last[0]!==null&&state.dice.last[1]!==null){
+      if(state.dice.last[0]>state.dice.last[1])state.dice.score[0]++; else if(state.dice.last[1]>state.dice.last[0])state.dice.score[1]++;
+      state.dice.text=state.players[0]+" "+state.dice.last[0]+" vs "+state.dice.last[1]+" "+state.players[1];
+      state.dice.log="比分 "+state.dice.score[0]+" : "+state.dice.score[1]+(state.dice.score.includes(5)?" 🏆 "+state.players[state.dice.score.indexOf(5)]+" 赢了":"");
+      state.dice.last=[null,null];
+    } else state.dice.text=state.players[state.turn]+" 掷了 "+d+"，等对方";
+    state.turn=1-state.turn; sync();
+  }
+  if(a.kind==="ttt"){
+    if(state.ttt.cells[a.i]||state.ttt.winner!==null) return;
+    state.ttt.cells[a.i]=state.turn===0?"❌":"⭕";
+    const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    for(const L of lines){ if(L.every(i=>state.ttt.cells[i]===state.ttt.cells[a.i])){ state.ttt.winner=state.turn; state.ttt.text="🏆 "+state.players[state.turn]+" 赢了！输的人："+WHEEL[Math.floor(Math.random()*WHEEL.length)]; } }
+    if(state.ttt.winner===null&&state.ttt.cells.every(c=>c)) state.ttt.text="平局，重开一局";
+    state.turn=1-state.turn; sync();
+  }
+  if(a.kind==="bomb"){
+    if(state.bomb.over||state.bomb.picked.includes(a.n)) return;
+    state.bomb.picked.push(a.n);
+    if(a.n===state.bomb.bomb){ state.bomb.over=true; state.bomb.text="💥 "+state.players[state.turn]+" 踩中炸弹输了！惩罚："+WHEEL[Math.floor(Math.random()*WHEEL.length)]; }
+    else state.bomb.text=state.players[state.turn]+" 选了 "+a.n+"，安全，继续";
+    state.turn=1-state.turn; sync();
+  }
+  if(a.kind==="guess"){
+    if(state.guess.over) return;
+    if(a.n===state.guess.target){ state.guess.over=true; state.guess.text="🎉 "+state.players[state.turn]+" 猜对了，就是 "+a.n+"！"; }
+    else state.guess.text=state.players[state.turn]+" 猜 "+a.n+"，"+(a.n<state.guess.target?"小了，往大猜":"大了，往小猜");
+    state.turn=1-state.turn; sync();
+  }
+  if(a.kind==="memory"){
+    const m=state.memory;
+    if(m.matched.includes(a.i)||m.open.includes(a.i)||m.open.length>=2) return;
+    m.open.push(a.i);
+    if(m.open.length===2){
+      const [x,y]=m.open;
+      if(m.cards[x]===m.cards[y]){ m.matched.push(x,y); m.score[state.turn]++; m.text="配对成功！"+state.players[state.turn]+" 得1分"; m.open=[]; if(m.matched.length===12){ m.text="🏆 "+(m.score[0]===m.score[1]?"平局":state.players[m.score[0]>m.score[1]?0:1]+" 赢了")+" "+m.score[0]+" : "+m.score[1]; } }
+      else { m.text="没配上，记住位置"; m.log="比分 "+m.score[0]+" : "+m.score[1]; /* keep open shown until next flip by other */ state.turn=1-state.turn; sync(); setTimeout(()=>{ if(state&&state.memory.open.length===2){state.memory.open=[];sync();} },1200); return; }
+      m.log="比分 "+m.score[0]+" : "+m.score[1];
+    }
+    sync();
+  }
+  if(a.kind==="quiz"){
+    if(a.n===state.quiz.ans){ state.quiz.score[state.turn]++; state.quiz.log=state.players[state.turn]+" 答对了！比分 "+state.quiz.score[0]+" : "+state.quiz.score[1]; }
+    else state.quiz.log=state.players[state.turn]+" 答错了，答案是 "+state.quiz.ans;
+    Object.assign(state.quiz,newQuiz());
+    state.turn=1-state.turn; sync();
+  }
+  if(a.kind==="idiom"){
+    const w=(a.word||"").trim();
+    if(w.length!==4){ state.idiom.log="要四字成语哦"; sync(); return; }
+    if(w[0]!==state.idiom.last[state.idiom.last.length-1]){ state.idiom.log="要接「"+state.idiom.last[state.idiom.last.length-1]+"」开头"; sync(); return; }
+    state.idiom.last=w; state.idiom.text="上一个："+w+"，接「"+w[w.length-1]+"」开头的成语";
+    state.idiom.log=state.players[state.turn]+" 接上了";
+    state.turn=1-state.turn; sync();
+  }
+  if(a.kind==="wheel"){
+    state.wheel.text="🎡 "+state.players[state.turn]+" 抽到："+WHEEL[Math.floor(Math.random()*WHEEL.length)];
+    state.turn=1-state.turn; sync();
+  }
 }
 
 function render(){
   if(!state) return;
-  $("p1name").textContent=state.players[0];
-  $("p2name").textContent=state.players[1];
+  $("p1name").textContent=state.players[0]; $("p2name").textContent=state.players[1];
   const mine=state.turn===myIdx;
   $("turnText").textContent=mine?"轮到你啦 👇":"轮到 "+state.players[state.turn]+"，等她操作…";
-  document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.g===state.game));
-  ["truth","chess","jump"].forEach(g=>$("g-"+g).classList.toggle("hidden",state.game!==g));
-  $("truthText").textContent=state.truth.text;
-  $("truthLog").textContent=state.truth.log;
-  $("drawBtn").disabled=!mine;
-  $("diceText").textContent=state.chess.dice;
-  $("chessLog").textContent=state.chess.log;
-  $("rollBtn").disabled=!mine||state.chess.winner!==null;
-  // board 1..20 snake 5 cols
+  $("gameSel").value=state.game;
+  ["truth","chess","jump","rps","dice","ttt","bomb","guess","memory","quiz","sync","idiom","wheel"].forEach(g=>$("g-"+g).classList.toggle("hidden",state.game!==g));
+  $("truthText").textContent=state.truth.text; $("truthLog").textContent=state.truth.log; $("drawBtn").disabled=!mine;
+  $("diceText").textContent=state.chess.dice; $("chessLog").textContent=state.chess.log; $("rollBtn").disabled=!mine||state.chess.winner!==null;
   const board=$("board"); board.innerHTML="";
-  for(let i=1;i<=20;i++){
-    const row=Math.floor((i-1)/5);
-    let col=(i-1)%5; if(row%2===1) col=4-col;
-    const cell=document.createElement("div");
-    cell.className="cell"+(TASKS[i]?" task":"");
-    cell.style.order=row*5+col;
-    let icons="";
-    if(state.chess.pos[0]===i) icons+="💙";
-    if(state.chess.pos[1]===i) icons+="💗";
-    cell.innerHTML="<div>"+i+"</div><div class='p'>"+icons+"</div><div>"+(TASKS[i]||"")+"</div>";
-    board.appendChild(cell);
-  }
-  $("jumpText").textContent=state.jump.text;
-  $("jumpLog").textContent=state.jump.log;
-  $("jumpScore").textContent=state.players[0]+" "+state.jump.score[0]+" 分 · "+state.players[1]+" "+state.jump.score[1]+" 分（每人3轮）";
-  $("jumpBtn").disabled=!mine;
+  for(let i=1;i<=20;i++){ const row=Math.floor((i-1)/5); let col=(i-1)%5; if(row%2===1)col=4-col;
+    const cell=document.createElement("div"); cell.className="cell"+(TASKS[i]?" task":""); cell.style.order=row*5+col;
+    let icons=""; if(state.chess.pos[0]===i)icons+="💙"; if(state.chess.pos[1]===i)icons+="💗";
+    cell.innerHTML="<div>"+i+"</div><div class='p'>"+icons+"</div><div>"+(TASKS[i]||"")+"</div>"; board.appendChild(cell); }
+  $("jumpText").textContent=state.jump.text; $("jumpLog").textContent=state.jump.log;
+  $("jumpScore").textContent=state.players[0]+" "+state.jump.score[0]+" 分 · "+state.players[1]+" "+state.jump.score[1]+" 分（每人3轮）"; $("jumpBtn").disabled=!mine;
+  $("rpsText").textContent=state.rps.text; $("rpsLog").textContent=state.rps.log;
+  $("diceGameText").textContent=state.dice.text; $("diceGameLog").textContent=state.dice.log; $("diceBtn").disabled=!mine;
+  $("tttText").textContent=state.ttt.text; $("tttLog").textContent=state.ttt.log;
+  const tg=$("tttGrid"); tg.innerHTML=""; state.ttt.cells.forEach((c,i)=>{const b=document.createElement("button"); b.textContent=c||"·"; b.disabled=!mine||!!c; b.onclick=()=>sendAction({kind:"ttt",i}); tg.appendChild(b);});
+  $("bombText").textContent=state.bomb.text; $("bombLog").textContent=state.bomb.log;
+  const bg=$("bombGrid"); bg.innerHTML=""; for(let n=1;n<=50;n++){const b=document.createElement("button"); b.textContent=state.bomb.picked.includes(n)?"✓":n; b.disabled=!mine||state.bomb.picked.includes(n)||state.bomb.over; b.onclick=()=>sendAction({kind:"bomb",n}); bg.appendChild(b);}
+  $("guessText").textContent=state.guess.text; $("guessLog").textContent=state.guess.log; $("guessBtn").disabled=!mine;
+  $("memoryText").textContent=state.memory.text; $("memoryLog").textContent=state.memory.log;
+  const mg=$("memoryGrid"); mg.innerHTML=""; state.memory.cards.forEach((c,i)=>{const b=document.createElement("button"); const show=state.memory.open.includes(i)||state.memory.matched.includes(i); b.textContent=show?c:"❓"; b.disabled=!mine||show; b.onclick=()=>sendAction({kind:"memory",i}); mg.appendChild(b);});
+  $("quizText").textContent=state.quiz.q; $("quizLog").textContent=state.quiz.log; $("quizBtn").disabled=!mine;
+  $("syncText").textContent=state.sync.text; $("syncLog").textContent=state.sync.log;
+  const so=$("syncOpts"); so.innerHTML=""; SYNCQ[state.sync.qi][1].forEach((o,i)=>{const b=document.createElement("button"); b.textContent=o; b.onclick=()=>sendAction({kind:"syncpick",pick:i}); so.appendChild(b);});
+  $("idiomText").textContent=state.idiom.text; $("idiomLog").textContent=state.idiom.log; $("idiomBtn").disabled=!mine;
+  $("wheelText").textContent=state.wheel.text; $("wheelLog").textContent=state.wheel.log; $("wheelBtn").disabled=!mine;
 }
 
 function setupConn(c){
@@ -201,41 +320,33 @@ function setupConn(c){
   c.on("open",()=>{ if(!isHost){ c.send({type:"hello",name:$("myName").value||"雨欣"}); $("lobbyStatus").textContent="已连接，等房主开始…"; } });
   c.on("close",()=>alert("对方断开了"));
 }
-
 $("createBtn").onclick=()=>{
   const name=$("myName").value.trim()||"幻花吟";
   const code=String(Math.floor(100000+Math.random()*900000));
-  isHost=true; myIdx=0;
-  peer=new Peer("couple-"+code);
-  peer.on("open",()=>{
-    state=newState(name,"雨欣");
-    $("roomCode").textContent=code;
-    $("lobby").classList.add("hidden"); $("wait").classList.remove("hidden");
-    $("copyBtn").onclick=()=>{ navigator.clipboard.writeText(location.href.split("?")[0]+" 房间码："+code).then(()=>alert("已复制，发给她吧")); };
-  });
+  isHost=true; myIdx=0; peer=new Peer("couple-"+code);
+  peer.on("open",()=>{ state=newState(name,"雨欣"); $("roomCode").textContent=code; $("lobby").classList.add("hidden"); $("wait").classList.remove("hidden");
+    $("copyBtn").onclick=()=>{ navigator.clipboard.writeText(location.href.split("?")[0]+" 房间码："+code).then(()=>alert("已复制，发给她吧")); }; });
   peer.on("connection",setupConn);
   peer.on("error",e=>{$("lobbyStatus").textContent="创建失败，换个网络重试："+e.type;});
 };
 $("joinBtn").onclick=()=>{
-  const code=$("joinCode").value.trim();
-  if(code.length!==6){ alert("输入6位房间码"); return; }
-  isHost=false; myIdx=1;
-  peer=new Peer();
-  peer.on("open",()=>{
-    const c=peer.connect("couple-"+code,{reliable:true});
-    setupConn(c);
-    $("lobbyStatus").textContent="连接中…";
-  });
+  const code=$("joinCode").value.trim(); if(code.length!==6){ alert("输入6位房间码"); return; }
+  isHost=false; myIdx=1; peer=new Peer();
+  peer.on("open",()=>{ setupConn(peer.connect("couple-"+code,{reliable:true})); $("lobbyStatus").textContent="连接中…"; });
   peer.on("error",e=>{$("lobbyStatus").textContent="连接失败，检查房间码："+e.type;});
 };
-
-document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>sendAction({kind:"switch",game:b.dataset.g}));
+$("gameSel").onchange=e=>sendAction({kind:"switch",game:e.target.value});
 $("drawBtn").onclick=()=>sendAction({kind:"draw"});
 $("rollBtn").onclick=()=>sendAction({kind:"roll"});
 $("restartBtn").onclick=()=>sendAction({kind:"restart"});
-
+document.querySelectorAll("[data-rps]").forEach(b=>b.onclick=()=>sendAction({kind:"rps",pick:b.dataset.rps}));
+$("diceBtn").onclick=()=>sendAction({kind:"dice"});
+$("guessBtn").onclick=()=>{const n=parseInt($("guessInput").value); if(n>=1&&n<=100)sendAction({kind:"guess",n});};
+$("quizBtn").onclick=()=>{const n=parseInt($("quizInput").value); if(!isNaN(n))sendAction({kind:"quiz",n});};
+$("idiomBtn").onclick=()=>sendAction({kind:"idiom",word:$("idiomInput").value});
+$("wheelBtn").onclick=()=>sendAction({kind:"wheel"});
 let charging=false,chargeStart=0,raf=null;
-function tick(){ if(!charging)return; const p=Math.min(100,(Date.now()-chargeStart)/15); $("jumpFill").style.width=p+"%"; raf=requestAnimationFrame(tick); }
+function tick(){ if(!charging)return; $("jumpFill").style.width=Math.min(100,(Date.now()-chargeStart)/15)+"%"; raf=requestAnimationFrame(tick); }
 $("jumpBtn").addEventListener("pointerdown",e=>{ e.preventDefault(); if($("jumpBtn").disabled)return; charging=true; chargeStart=Date.now(); tick(); });
 $("jumpBtn").addEventListener("pointerup",e=>{ e.preventDefault(); if(!charging)return; charging=false; cancelAnimationFrame(raf); const dist=Math.min(100,Math.round((Date.now()-chargeStart)/15)); $("jumpFill").style.width="0%"; sendAction({kind:"jump",dist}); });
 </script>
