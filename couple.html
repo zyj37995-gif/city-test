@@ -5,40 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>情侣小游戏联机版</title>
 <script src="https://cdn.bootcdn.net/ajax/libs/peerjs/1.5.2/peerjs.min.js"></script>
-// reaction local
-let reactState=0, reactGo=0;
-$("reactionBtn").onclick=()=>{
-  if(reactState===0){ reactState=1; $("reactionBtn").textContent="等变绿…"; $("reactionBtn").style.background="#999";
-    setTimeout(()=>{ reactState=2; reactGo=Date.now(); $("reactionBtn").textContent="点！"; $("reactionBtn").style.background="#2ecc71"; },800+Math.random()*2200); }
-  else if(reactState===2){ const ms=Date.now()-reactGo; reactState=0; $("reactionBtn").textContent="开始"; $("reactionBtn").style.background=""; sendAction({kind:"reaction",ms}); }
-};
-// mole local
-let moleScore=0, moleTimer=null, molePos=-1;
-function moleRender(){ const g=$("moleGrid"); g.innerHTML=""; for(let i=0;i<9;i++){const b=document.createElement("button"); b.textContent=i===molePos?"🐹":"·"; b.onclick=()=>{ if(i===molePos){moleScore++; molePos=Math.floor(Math.random()*9); moleRender();} }; g.appendChild(b);} }
-moleRender();
-$("moleBtn").onclick=()=>{ moleScore=0; molePos=Math.floor(Math.random()*9); moleRender(); $("moleBtn").disabled=true;
-  const end=Date.now()+15000; const iv=setInterval(()=>{ molePos=Math.floor(Math.random()*9); moleRender(); if(Date.now()>end){clearInterval(iv); molePos=-1; moleRender(); sendAction({kind:"mole",score:moleScore});} },700); };
-$("numseqBtn").onclick=()=>sendAction({kind:"numseq",val:$("numseqInput").value.trim()});
-$("sevenNum").onclick=()=>sendAction({kind:"seven",pass:false});
-$("sevenPass").onclick=()=>sendAction({kind:"seven",pass:true});
-$("wordchainBtn").onclick=()=>sendAction({kind:"wordchain",word:$("wordchainInput").value});
-
-// draw canvas
-function drawRedraw(){ const cv=$("drawCanvas"); if(!cv||!state) return; const ctx=cv.getContext("2d"); ctx.clearRect(0,0,320,320); ctx.strokeStyle="#ff4d6d"; ctx.lineWidth=3; ctx.lineCap="round"; for(const seg of state.draw.strokes){ ctx.beginPath(); ctx.moveTo(seg[0],seg[1]); ctx.lineTo(seg[2],seg[3]); ctx.stroke(); } }
-let drawing=false,lastPt=null;
-function canvasPos(e){ const r=$("drawCanvas").getBoundingClientRect(); return [Math.round((e.clientX-r.left)*320/r.width),Math.round((e.clientY-r.top)*320/r.height)]; }
-$("drawCanvas").addEventListener("pointerdown",e=>{ if(!state||myIdx!==state.draw.drawer) return; drawing=true; lastPt=canvasPos(e); });
-$("drawCanvas").addEventListener("pointermove",e=>{ if(!drawing) return; const pt=canvasPos(e); sendAction({kind:"drawstroke",seg:[lastPt[0],lastPt[1],pt[0],pt[1]]}); lastPt=pt; });
-$("drawCanvas").addEventListener("pointerup",()=>{drawing=false;});
-$("drawClear").onclick=()=>sendAction({kind:"drawstroke",clear:true});
-$("drawGuessBtn").onclick=()=>sendAction({kind:"drawguess",word:$("drawGuess").value});
-$("tfBtn").onclick=()=>sendAction({kind:"tf",expr:$("tfInput").value});
-document.querySelectorAll("[data-coin]").forEach(b=>b.onclick=()=>sendAction({kind:"coin",pick:b.dataset.coin}));
-let typeStart=0;
-$("typingInput").addEventListener("input",()=>{ if(!typeStart) typeStart=Date.now(); });
-$("typingBtn").onclick=()=>{ if(!state) return; if($("typingInput").value.trim()!==state.typing.sentence){ alert("打错啦，照着句子打"); return; } const ms=typeStart?Date.now()-typeStart:9999; typeStart=0; sendAction({kind:"typing",ms}); };
-$("warmBtn").onclick=()=>sendAction({kind:"warm"});
-</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(135deg,#ffeef5,#fff5f7);color:#333;min-height:100vh;padding:16px}
