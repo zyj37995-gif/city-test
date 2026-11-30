@@ -37,6 +37,7 @@ document.querySelectorAll("[data-coin]").forEach(b=>b.onclick=()=>sendAction({ki
 let typeStart=0;
 $("typingInput").addEventListener("input",()=>{ if(!typeStart) typeStart=Date.now(); });
 $("typingBtn").onclick=()=>{ if(!state) return; if($("typingInput").value.trim()!==state.typing.sentence){ alert("打错啦，照着句子打"); return; } const ms=typeStart?Date.now()-typeStart:9999; typeStart=0; sendAction({kind:"typing",ms}); };
+$("warmBtn").onclick=()=>sendAction({kind:"warm"});
 </script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -80,7 +81,7 @@ button:disabled{background:#ccc}
 <body>
 <div class="wrap">
 <h1>💕 情侣小游戏</h1>
-<div class="sub">两个人各用自己手机 · 输入房间码联机 · 共28个游戏 · 已分类</div>
+<div class="sub">两个人各用自己手机 · 输入房间码联机 · 共29个游戏 · 已分类</div>
 
 <div id="lobby" class="card">
 <label>你的名字</label>
@@ -113,6 +114,7 @@ button:disabled{background:#ccc}
 <option value="sync">默契考验</option>
 <option value="know">谁更了解我</option>
 <option value="draw">你画我猜</option>
+<option value="warm">升温问答</option>
 </optgroup>
 <optgroup label="⚔️ 双人对战">
 <option value="jump">双人跳一跳</option>
@@ -203,6 +205,8 @@ button:disabled{background:#ccc}
 
 <div id="g-trivia" class="card hidden"><div class="big" id="triviaText"></div><div class="opt" id="triviaOpts"></div><div class="log" id="triviaLog"></div></div>
 
+<div id="g-warm" class="card hidden"><div class="big" id="warmText">抽一张，认真回答或照做</div><button id="warmBtn">抽一张</button><div class="log" id="warmLog"></div></div>
+
 <button id="restartBtn" class="btn2">重开一局</button>
 </div>
 </div>
@@ -222,6 +226,7 @@ const TRIVIA=[["中国的首都是？",["北京","上海","广州","深圳"],"�
 const SENTENCES=["我喜欢你","今天天气真好","我们一起去看海","月亮代表我的心","你是我最重要的人","明天会更好"];
 function newTF(){return [1+Math.floor(Math.random()*9),1+Math.floor(Math.random()*9),1+Math.floor(Math.random()*9),1+Math.floor(Math.random()*9)];}
 function newStroop(){const cols=[["红","#e74c3c"],["蓝","#3498db"],["绿","#2ecc71"],["黄","#f39c12"]];const w=cols[Math.floor(Math.random()*4)];let ink=cols[Math.floor(Math.random()*4)];while(ink[0]===w[0])ink=cols[Math.floor(Math.random()*4)];return {word:w[0],ink:ink[0],color:ink[1]};}
+const WARM=["说一个对方让你心动的瞬间","认真夸对方三句","约定下一次约会去哪","说说你最想和对方一起完成的事","感谢对方做过的一件小事","说出对方最可爱的三个地方","一起选一首属于你们的歌","说说第一次见面时对对方的印象","对方做什么你最有安全感","许一个和对方有关的愿望","说说你最珍惜和对方的哪个回忆","给对方一个大大的拥抱","认真听对方说一分钟不打断","说说你希望我们一年后是什么样","现在为对方做一件小事","说一句一直想说没说出口的话","说说对方哪一点最让你佩服","一起规划一次短途旅行","说说你最想收到对方的什么礼物","看着对方眼睛说我喜欢你"];
 const WHEEL=["抱抱一分钟","亲一下","说十遍想你","给对方按摩肩膀","撒娇说话一分钟","对视十秒","牵手","说一句土味情话","学猫叫","唱一句情歌","比心拍照","夸对方十句","耳边说句悄悄话","贴贴脸","闻闻对方头发","帮对方整理头发","手牵手一分钟","喂对方吃一口东西","抱着摇一摇","额头碰额头"];
 const SYNCQ=[["更喜欢哪种约会？",["看电影","逛街","吃饭","宅家"]],["奶茶选哪个？",["珍珠奶茶","果茶","咖啡","柠檬水"]],["周末想干嘛？",["睡懒觉","出去玩","打游戏","看剧"]],["最想去哪旅游？",["海边","山里","古镇","大城市"]],["我生气时你会？",["哄我","讲道理","买好吃的","抱抱"]],["最喜欢的季节？",["春","夏","秋","冬"]]];
 const MEM=["🍎","🍌","🍇","🍓","🍑","🍒"];
@@ -257,7 +262,8 @@ function newState(p1,p2){
     coin:{picks:[null,null],score:[0,0],text:"两个人同时猜正反，猜对得1分",log:""},
     stroop:{...newStroop(),score:[0,0],log:"选字的颜色，不是字的意思"},
     typing:{sentence:SENTENCES[0],times:[null,null],text:"照着打这句话，越快越准越好",log:""},
-    trivia:{qi:0,score:[0,0],log:"轮流答题，答对得1分"}};
+    trivia:{qi:0,score:[0,0],log:"轮流答题，答对得1分"},
+    warm:{text:"抽一张，认真回答或照做",log:"",used:[]}};
 }
 function sync(){ if(conn&&conn.open) conn.send({type:"state",state}); render(); }
 function sendAction(a){ if(isHost){ applyAction(a,0); } else if(conn&&conn.open){ conn.send({type:"action",action:a}); } }
@@ -501,6 +507,13 @@ function applyAction(a,fromIdx){
     else state.draw.log=state.players[fromIdx]+" 猜「"+a.word+"」不对，继续";
     sync();
   }
+  if(a.kind==="warm"){
+    const pool=WARM.map((t,i)=>i).filter(i=>!state.warm.used.includes(i));
+    if(!pool.length){ state.warm.text="抽完了，重开一局吧"; sync(); return; }
+    const i=pool[Math.floor(Math.random()*pool.length)]; state.warm.used.push(i);
+    state.warm.text=WARM[i]; state.warm.log=state.players[state.turn]+" 抽到了，认真做哦";
+    state.turn=1-state.turn; sync();
+  }
   if(a.kind==="wheel"){
     state.wheel.text="🎡 "+state.players[state.turn]+" 抽到："+WHEEL[Math.floor(Math.random()*WHEEL.length)];
     state.turn=1-state.turn; sync();
@@ -513,7 +526,7 @@ function render(){
   const mine=state.turn===myIdx;
   $("turnText").textContent=mine?"轮到你啦 👇":"轮到 "+state.players[state.turn]+"，等她操作…";
   $("gameSel").value=state.game;
-  ["truth","chess","jump","rps","dice","ttt","bomb","guess","memory","quiz","sync","idiom","wheel","reaction","mole","numseq","seven","wordchain","emoji","know","lucky","draw","gomoku","tf","coin","stroop","typing","trivia"].forEach(g=>$("g-"+g).classList.toggle("hidden",state.game!==g));
+  ["truth","chess","jump","rps","dice","ttt","bomb","guess","memory","quiz","sync","idiom","wheel","reaction","mole","numseq","seven","wordchain","emoji","know","lucky","draw","gomoku","tf","coin","stroop","typing","trivia","warm"].forEach(g=>$("g-"+g).classList.toggle("hidden",state.game!==g));
   $("truthText").textContent=state.truth.text; $("truthLog").textContent=state.truth.log; $("drawBtn").disabled=!mine;
   $("diceText").textContent=state.chess.dice; $("chessLog").textContent=state.chess.log; $("rollBtn").disabled=!mine||state.chess.winner!==null;
   const board=$("board"); board.innerHTML="";
@@ -558,6 +571,7 @@ function render(){
   $("stroopText").innerHTML="选这个字的颜色：<span style='color:"+state.stroop.color+";font-size:34px;font-weight:800'>"+state.stroop.word+"</span>"; $("stroopLog").textContent=state.stroop.log;
   const sto=$("stroopOpts"); sto.innerHTML=""; ["红","蓝","绿","黄"].forEach(o=>{const b=document.createElement("button"); b.textContent=o; b.disabled=!mine; b.onclick=()=>sendAction({kind:"stroop",pick:o}); sto.appendChild(b);});
   $("typingText").textContent="打这句："+state.typing.sentence; $("typingLog").textContent=state.typing.log; $("typingBtn").disabled=!mine;
+  $("warmText").textContent=state.warm.text; $("warmLog").textContent=state.warm.log; $("warmBtn").disabled=!mine;
   $("triviaText").textContent=TRIVIA[state.trivia.qi][0]; $("triviaLog").textContent=state.trivia.log;
   const tro=$("triviaOpts"); tro.innerHTML=""; TRIVIA[state.trivia.qi][1].forEach(o=>{const b=document.createElement("button"); b.textContent=o; b.disabled=!mine; b.onclick=()=>sendAction({kind:"trivia",pick:o}); tro.appendChild(b);});
 }
@@ -634,6 +648,7 @@ document.querySelectorAll("[data-coin]").forEach(b=>b.onclick=()=>sendAction({ki
 let typeStart=0;
 $("typingInput").addEventListener("input",()=>{ if(!typeStart) typeStart=Date.now(); });
 $("typingBtn").onclick=()=>{ if(!state) return; if($("typingInput").value.trim()!==state.typing.sentence){ alert("打错啦，照着句子打"); return; } const ms=typeStart?Date.now()-typeStart:9999; typeStart=0; sendAction({kind:"typing",ms}); };
+$("warmBtn").onclick=()=>sendAction({kind:"warm"});
 </script>
 </body>
 </html>
