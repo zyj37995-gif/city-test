@@ -4,7 +4,25 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>情侣小游戏联机版</title>
-<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js">
+// reaction local
+let reactState=0, reactGo=0;
+$("reactionBtn").onclick=()=>{
+  if(reactState===0){ reactState=1; $("reactionBtn").textContent="等变绿…"; $("reactionBtn").style.background="#999";
+    setTimeout(()=>{ reactState=2; reactGo=Date.now(); $("reactionBtn").textContent="点！"; $("reactionBtn").style.background="#2ecc71"; },800+Math.random()*2200); }
+  else if(reactState===2){ const ms=Date.now()-reactGo; reactState=0; $("reactionBtn").textContent="开始"; $("reactionBtn").style.background=""; sendAction({kind:"reaction",ms}); }
+};
+// mole local
+let moleScore=0, moleTimer=null, molePos=-1;
+function moleRender(){ const g=$("moleGrid"); g.innerHTML=""; for(let i=0;i<9;i++){const b=document.createElement("button"); b.textContent=i===molePos?"🐹":"·"; b.onclick=()=>{ if(i===molePos){moleScore++; molePos=Math.floor(Math.random()*9); moleRender();} }; g.appendChild(b);} }
+moleRender();
+$("moleBtn").onclick=()=>{ moleScore=0; molePos=Math.floor(Math.random()*9); moleRender(); $("moleBtn").disabled=true;
+  const end=Date.now()+15000; const iv=setInterval(()=>{ molePos=Math.floor(Math.random()*9); moleRender(); if(Date.now()>end){clearInterval(iv); molePos=-1; moleRender(); sendAction({kind:"mole",score:moleScore});} },700); };
+$("numseqBtn").onclick=()=>sendAction({kind:"numseq",val:$("numseqInput").value.trim()});
+$("sevenNum").onclick=()=>sendAction({kind:"seven",pass:false});
+$("sevenPass").onclick=()=>sendAction({kind:"seven",pass:true});
+$("wordchainBtn").onclick=()=>sendAction({kind:"wordchain",word:$("wordchainInput").value});
+</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(135deg,#ffeef5,#fff5f7);color:#333;min-height:100vh;padding:16px}
@@ -47,7 +65,7 @@ button:disabled{background:#ccc}
 <body>
 <div class="wrap">
 <h1>💕 情侣小游戏</h1>
-<div class="sub">两个人各用自己手机 · 输入房间码联机 · 共13个游戏</div>
+<div class="sub">两个人各用自己手机 · 输入房间码联机 · 共21个游戏</div>
 
 <div id="lobby" class="card">
 <label>你的名字</label>
@@ -86,6 +104,14 @@ button:disabled{background:#ccc}
 <option value="sync">默契考验</option>
 <option value="idiom">成语接龙</option>
 <option value="wheel">幸运转盘</option>
+<option value="reaction">反应速度</option>
+<option value="mole">打地鼠</option>
+<option value="numseq">记忆数字</option>
+<option value="seven">逢7过</option>
+<option value="wordchain">词语接龙</option>
+<option value="emoji">表情猜成语</option>
+<option value="know">谁更了解我</option>
+<option value="lucky">幸运数字</option>
 </select>
 </div>
 
@@ -115,6 +141,23 @@ button:disabled{background:#ccc}
 
 <div id="g-wheel" class="card hidden"><div class="big" id="wheelText">转一下，抽个小任务做</div><button id="wheelBtn">转转盘</button><div class="log" id="wheelLog"></div></div>
 
+
+<div id="g-reaction" class="card hidden"><div class="big" id="reactionText">点开始，等变绿立刻点，谁快谁赢</div><button id="reactionBtn">开始</button><div class="log" id="reactionLog"></div></div>
+
+<div id="g-mole" class="card hidden"><div class="big" id="moleText">15秒打地鼠，轮流打比分数</div><div class="grid3" id="moleGrid"></div><button id="moleBtn">开始打</button><div class="log" id="moleLog"></div></div>
+
+<div id="g-numseq" class="card hidden"><div class="big" id="numseqText"></div><input id="numseqInput" inputmode="numeric" placeholder="记住后输入数字串"><button id="numseqBtn">提交</button><div class="log" id="numseqLog"></div></div>
+
+<div id="g-seven" class="card hidden"><div class="big" id="sevenText"></div><div class="row"><button id="sevenNum">报数</button><button id="sevenPass">过</button></div><div class="log" id="sevenLog"></div></div>
+
+<div id="g-wordchain" class="card hidden"><div class="big" id="wordchainText"></div><input id="wordchainInput" placeholder="输入词语，接最后一个字"><button id="wordchainBtn">接龙</button><div class="log" id="wordchainLog"></div></div>
+
+<div id="g-emoji" class="card hidden"><div class="big" id="emojiText"></div><div class="opt" id="emojiOpts"></div><div class="log" id="emojiLog"></div></div>
+
+<div id="g-know" class="card hidden"><div class="big" id="knowText"></div><div class="opt" id="knowOpts"></div><div class="log" id="knowLog"></div></div>
+
+<div id="g-lucky" class="card hidden"><div class="big" id="luckyText">各选一个1-10的数，开奖后谁离中奖数近谁赢</div><div class="numgrid" id="luckyGrid"></div><div class="log" id="luckyLog"></div></div>
+
 <button id="restartBtn" class="btn2">重开一局</button>
 </div>
 </div>
@@ -126,6 +169,9 @@ let peer=null, conn=null, isHost=false, myIdx=0, state=null;
 const TRUTH=["第一次见我心动是什么时候？","我做什么你最开心？","你最想和我去哪？","我最可爱的地方是什么？","你偷偷为我做过什么？","我们第一次约会你紧张吗？","你最想我改的小毛病？","如果中彩票先带我去哪？","你觉得我们最配的地方？","哪一刻你觉得就是我了？","你最想收到我什么礼物？","说一个我的优点不许重复","你梦见过我吗？","我们老了想住哪？","你最怕我生气什么？","夸我一句不许敷衍","你手机里存我照片吗？","最想和我做的事？"];
 const DARE=["模仿我说话30秒","给我唱一首歌","发一张自拍","说三句土味情话","学猫叫","给我跳个舞","说十遍我爱你","模仿我生气","给我讲个笑话","做十个深蹲","用撒娇语气说话","给我按摩肩膀","学我笑","说一个秘密","给我比心拍照","唱情歌一句","学狗狗叫","夸我十句","抱抱一分钟不许松手","亲我一下","给我捶背","撒娇说想你了","对视十秒不许笑","牵手散步","给我喂一口吃的","学我撒娇的样子"];
 const TASKS={3:"抱抱30秒",6:"亲一下",9:"说一句情话",12:"给对方按摩",15:"真心话一题",18:"背对方走3步",20:"终点！亲一下庆祝"};
+const EMOJIQ=[["🐶🐶🐶🐶","狗急跳墙"],["🐴🐴🐴🐴","马马虎虎"],["🐯🐯🐯🐯","虎头蛇尾"],["🐷🐷🐷🐷","猪朋狗友"],["🐑🐑🐑🐑","羊肠小道"],["🐔🐔🐔🐔","鸡飞蛋打"],["🐟🐟🐟🐟","鱼目混珠"],["🐰🐰🐰🐰","守株待兔"]];
+const KNOWQ=[["我最喜欢吃什么？",["火锅","烧烤","日料","家常菜"]],["我最怕什么？",["虫子","打雷","没钱","孤单"]],["我最想去哪？",["海边","山里","国外","老家"]],["我开心时啥样？",["傻笑","话多","请客","唱歌"]],["我最喜欢的季节？",["春","夏","秋","冬"]],["我手机最常用app？",["微信","抖音","小红书","游戏"]]];
+function newSeq(len){let t="";for(let i=0;i<len;i++)t+=Math.floor(Math.random()*10);return t;}
 const WHEEL=["抱抱一分钟","亲一下","说十遍想你","给对方按摩肩膀","撒娇说话一分钟","对视十秒","牵手","说一句土味情话","学猫叫","唱一句情歌","比心拍照","夸对方十句"];
 const SYNCQ=[["更喜欢哪种约会？",["看电影","逛街","吃饭","宅家"]],["奶茶选哪个？",["珍珠奶茶","果茶","咖啡","柠檬水"]],["周末想干嘛？",["睡懒觉","出去玩","打游戏","看剧"]],["最想去哪旅游？",["海边","山里","古镇","大城市"]],["我生气时你会？",["哄我","讲道理","买好吃的","抱抱"]],["最喜欢的季节？",["春","夏","秋","冬"]]];
 const MEM=["🍎","🍌","🍇","🍓","🍑","🍒"];
@@ -146,7 +192,15 @@ function newState(p1,p2){
     quiz:{...newQuiz(),score:[0,0],log:"轮流答题，答对得1分"},
     sync:{qi:0,picks:[null,null],score:0,text:SYNCQ[0][0],log:"两个人同时选，看看默契"},
     idiom:{last:"心想事成",text:"上一个：心想事成，接最后一个字开头的成语",log:""},
-    wheel:{text:"转一下，抽个小任务做",log:""}};
+    wheel:{text:"转一下，抽个小任务做",log:""},
+    reaction:{times:[null,null],text:"点开始，等变绿立刻点，谁快谁赢",log:""},
+    mole:{score:[0,0],text:"15秒打地鼠，轮流打比分数",log:""},
+    numseq:{seq:newSeq(4),len:4,score:[0,0],text:"记住这个数字串，3秒后输入",log:""},
+    seven:{n:1,text:"从1开始数，含7或7的倍数要说过",log:"",over:false},
+    wordchain:{last:"月亮",text:"上一个：月亮，接最后一个字",log:""},
+    emoji:{qi:0,score:[0,0],log:"看表情猜成语，轮流答"},
+    know:{qi:0,phase:0,answer:null,score:[0,0],log:"先由一人选答案，另一人猜"},
+    lucky:{picks:[null,null],text:"各选一个1-10的数，开奖后谁离中奖数近谁赢",log:"",score:[0,0]}};
 }
 function sync(){ if(conn&&conn.open) conn.send({type:"state",state}); render(); }
 function sendAction(a){ if(isHost){ applyAction(a,0); } else if(conn&&conn.open){ conn.send({type:"action",action:a}); } }
@@ -167,6 +221,24 @@ function applyAction(a,fromIdx){
       state.rps.log="比分 "+state.rps.score[0]+" : "+state.rps.score[1];
       state.rps.picks=[null,null];
     } else state.rps.text=state.players[fromIdx]+" 已出，等对方…";
+    sync(); return;
+  }
+  if(a.kind==="lucky"){
+    state.lucky.picks[fromIdx]=a.n;
+    if(state.lucky.picks[0]!==null&&state.lucky.picks[1]!==null){
+      const win=1+Math.floor(Math.random()*10);
+      const d0=Math.abs(state.lucky.picks[0]-win), d1=Math.abs(state.lucky.picks[1]-win);
+      let res="平局"; if(d0<d1){res=state.players[0]+" 赢";state.lucky.score[0]++;} else if(d1<d0){res=state.players[1]+" 赢";state.lucky.score[1]++;}
+      state.lucky.text="开奖 "+win+"，"+state.players[0]+"选"+state.lucky.picks[0]+"，"+state.players[1]+"选"+state.lucky.picks[1]+"："+res;
+      state.lucky.log="比分 "+state.lucky.score[0]+" : "+state.lucky.score[1];
+      state.lucky.picks=[null,null];
+    } else state.lucky.text=state.players[fromIdx]+" 已选，等对方…";
+    sync(); return;
+  }
+  if(a.kind==="knowpick"){
+    const k=state.know;
+    if(k.phase===0){ if(fromIdx!==0) return; k.answer=a.pick; k.phase=1; k.log=state.players[0]+" 已选好，"+state.players[1]+" 猜她选了啥"; }
+    else { if(fromIdx!==1) return; const opts=KNOWQ[k.qi][1]; const ok=a.pick===k.answer; if(ok)k.score[1]++; k.log=(ok?"猜对了！":"猜错了 ")+state.players[0]+"选的是"+opts[k.answer]; k.qi=(k.qi+1)%KNOWQ.length; k.phase=0; k.answer=null; }
     sync(); return;
   }
   if(a.kind==="syncpick"){
@@ -272,6 +344,50 @@ function applyAction(a,fromIdx){
     state.idiom.log=state.players[state.turn]+" 接上了";
     state.turn=1-state.turn; sync();
   }
+  if(a.kind==="reaction"){
+    state.reaction.times[state.turn]=a.ms;
+    if(state.reaction.times[0]!==null&&state.reaction.times[1]!==null){
+      const w=state.reaction.times[0]===state.reaction.times[1]?"平局":state.players[state.reaction.times[0]<state.reaction.times[1]?0:1]+" 更快赢了";
+      state.reaction.text=state.players[0]+" "+state.reaction.times[0]+"ms vs "+state.reaction.times[1]+"ms "+state.players[1]+"："+w;
+      state.reaction.times=[null,null];
+    } else state.reaction.text=state.players[state.turn]+" "+a.ms+"ms，等对方";
+    state.turn=1-state.turn; sync();
+  }
+  if(a.kind==="mole"){
+    state.mole.score[state.turn]=a.score;
+    state.mole.text=state.players[state.turn]+" 打了 "+a.score+" 只";
+    if(state.mole.score[0]&&state.mole.score[1]) state.mole.log="比分 "+state.mole.score[0]+" : "+state.mole.score[1];
+    state.turn=1-state.turn; sync();
+  }
+  if(a.kind==="numseq"){
+    if(a.val===state.numseq.seq){ state.numseq.score[state.turn]++; state.numseq.len++; state.numseq.log=state.players[state.turn]+" 记对了！加长一位"; }
+    else { state.numseq.log=state.players[state.turn]+" 记错了，正确是 "+state.numseq.seq; state.numseq.len=4; }
+    state.numseq.seq=newSeq(state.numseq.len);
+    state.numseq.text="记住这个数字串，3秒后输入";
+    state.turn=1-state.turn; sync();
+  }
+  if(a.kind==="seven"){
+    if(state.seven.over) return;
+    const n=state.seven.n; const needPass=String(n).includes("7")||n%7===0;
+    if((a.pass&&needPass)||(!a.pass&&!needPass)){ state.seven.text="第 "+n+" 个，"+state.players[state.turn]+" "+(a.pass?"过":"报数")+" 对了，继续"; state.seven.n++; }
+    else { state.seven.over=true; state.seven.text="❌ "+state.players[state.turn]+" 错了！第"+n+"个应该"+(needPass?"说过":"报数")+"，输的人："+WHEEL[Math.floor(Math.random()*WHEEL.length)]; }
+    state.turn=1-state.turn; sync();
+  }
+  if(a.kind==="wordchain"){
+    const w=(a.word||"").trim();
+    if(w.length<2){ state.wordchain.log="至少两个字"; sync(); return; }
+    if(w[0]!==state.wordchain.last[state.wordchain.last.length-1]){ state.wordchain.log="要接「"+state.wordchain.last[state.wordchain.last.length-1]+"」开头"; sync(); return; }
+    state.wordchain.last=w; state.wordchain.text="上一个："+w+"，接「"+w[w.length-1]+"」开头";
+    state.wordchain.log=state.players[state.turn]+" 接上了";
+    state.turn=1-state.turn; sync();
+  }
+  if(a.kind==="emojipick"){
+    const ans=EMOJIQ[state.emoji.qi][1];
+    if(a.pick===ans){ state.emoji.score[state.turn]++; state.emoji.log=state.players[state.turn]+" 猜对了！比分 "+state.emoji.score[0]+" : "+state.emoji.score[1]; }
+    else state.emoji.log=state.players[state.turn]+" 猜错了，答案是 "+ans;
+    state.emoji.qi=(state.emoji.qi+1)%EMOJIQ.length;
+    state.turn=1-state.turn; sync();
+  }
   if(a.kind==="wheel"){
     state.wheel.text="🎡 "+state.players[state.turn]+" 抽到："+WHEEL[Math.floor(Math.random()*WHEEL.length)];
     state.turn=1-state.turn; sync();
@@ -284,7 +400,7 @@ function render(){
   const mine=state.turn===myIdx;
   $("turnText").textContent=mine?"轮到你啦 👇":"轮到 "+state.players[state.turn]+"，等她操作…";
   $("gameSel").value=state.game;
-  ["truth","chess","jump","rps","dice","ttt","bomb","guess","memory","quiz","sync","idiom","wheel"].forEach(g=>$("g-"+g).classList.toggle("hidden",state.game!==g));
+  ["truth","chess","jump","rps","dice","ttt","bomb","guess","memory","quiz","sync","idiom","wheel","reaction","mole","numseq","seven","wordchain","emoji","know","lucky"].forEach(g=>$("g-"+g).classList.toggle("hidden",state.game!==g));
   $("truthText").textContent=state.truth.text; $("truthLog").textContent=state.truth.log; $("drawBtn").disabled=!mine;
   $("diceText").textContent=state.chess.dice; $("chessLog").textContent=state.chess.log; $("rollBtn").disabled=!mine||state.chess.winner!==null;
   const board=$("board"); board.innerHTML="";
@@ -308,6 +424,17 @@ function render(){
   const so=$("syncOpts"); so.innerHTML=""; SYNCQ[state.sync.qi][1].forEach((o,i)=>{const b=document.createElement("button"); b.textContent=o; b.onclick=()=>sendAction({kind:"syncpick",pick:i}); so.appendChild(b);});
   $("idiomText").textContent=state.idiom.text; $("idiomLog").textContent=state.idiom.log; $("idiomBtn").disabled=!mine;
   $("wheelText").textContent=state.wheel.text; $("wheelLog").textContent=state.wheel.log; $("wheelBtn").disabled=!mine;
+  $("reactionText").textContent=state.reaction.text; $("reactionLog").textContent=state.reaction.log; $("reactionBtn").disabled=!mine;
+  $("moleText").textContent=state.mole.text; $("moleLog").textContent=state.mole.log; $("moleBtn").disabled=!mine;
+  $("numseqText").textContent=mine?("记住："+state.numseq.seq):"对方记忆中…"; $("numseqLog").textContent=state.numseq.log; $("numseqBtn").disabled=!mine;
+  $("sevenText").textContent=state.seven.text+"（当前第 "+state.seven.n+" 个）"; $("sevenLog").textContent=state.seven.log; $("sevenNum").disabled=!mine; $("sevenPass").disabled=!mine;
+  $("wordchainText").textContent=state.wordchain.text; $("wordchainLog").textContent=state.wordchain.log; $("wordchainBtn").disabled=!mine;
+  $("emojiText").textContent=EMOJIQ[state.emoji.qi][0]+" 猜成语"; $("emojiLog").textContent=state.emoji.log;
+  const eo=$("emojiOpts"); eo.innerHTML=""; shuffled([EMOJIQ[state.emoji.qi][1],...shuffled(EMOJIQ.map(q=>q[1]).filter(x=>x!==EMOJIQ[state.emoji.qi][1])).slice(0,3)]).forEach(o=>{const b=document.createElement("button"); b.textContent=o; b.disabled=!mine; b.onclick=()=>sendAction({kind:"emojipick",pick:o}); eo.appendChild(b);});
+  $("knowText").textContent=KNOWQ[state.know.qi][0]+(state.know.phase===0?"（"+state.players[0]+" 选你的答案）":"（"+state.players[1]+" 猜她选了啥）"); $("knowLog").textContent=state.know.log;
+  const ko=$("knowOpts"); ko.innerHTML=""; KNOWQ[state.know.qi][1].forEach((o,i)=>{const b=document.createElement("button"); b.textContent=o; b.onclick=()=>sendAction({kind:"knowpick",pick:i}); ko.appendChild(b);});
+  $("luckyText").textContent=state.lucky.text; $("luckyLog").textContent=state.lucky.log;
+  const lg=$("luckyGrid"); lg.innerHTML=""; for(let n=1;n<=10;n++){const b=document.createElement("button"); b.textContent=n; b.onclick=()=>sendAction({kind:"lucky",n}); lg.appendChild(b);}
 }
 
 function setupConn(c){
@@ -349,6 +476,24 @@ let charging=false,chargeStart=0,raf=null;
 function tick(){ if(!charging)return; $("jumpFill").style.width=Math.min(100,(Date.now()-chargeStart)/15)+"%"; raf=requestAnimationFrame(tick); }
 $("jumpBtn").addEventListener("pointerdown",e=>{ e.preventDefault(); if($("jumpBtn").disabled)return; charging=true; chargeStart=Date.now(); tick(); });
 $("jumpBtn").addEventListener("pointerup",e=>{ e.preventDefault(); if(!charging)return; charging=false; cancelAnimationFrame(raf); const dist=Math.min(100,Math.round((Date.now()-chargeStart)/15)); $("jumpFill").style.width="0%"; sendAction({kind:"jump",dist}); });
+
+// reaction local
+let reactState=0, reactGo=0;
+$("reactionBtn").onclick=()=>{
+  if(reactState===0){ reactState=1; $("reactionBtn").textContent="等变绿…"; $("reactionBtn").style.background="#999";
+    setTimeout(()=>{ reactState=2; reactGo=Date.now(); $("reactionBtn").textContent="点！"; $("reactionBtn").style.background="#2ecc71"; },800+Math.random()*2200); }
+  else if(reactState===2){ const ms=Date.now()-reactGo; reactState=0; $("reactionBtn").textContent="开始"; $("reactionBtn").style.background=""; sendAction({kind:"reaction",ms}); }
+};
+// mole local
+let moleScore=0, moleTimer=null, molePos=-1;
+function moleRender(){ const g=$("moleGrid"); g.innerHTML=""; for(let i=0;i<9;i++){const b=document.createElement("button"); b.textContent=i===molePos?"🐹":"·"; b.onclick=()=>{ if(i===molePos){moleScore++; molePos=Math.floor(Math.random()*9); moleRender();} }; g.appendChild(b);} }
+moleRender();
+$("moleBtn").onclick=()=>{ moleScore=0; molePos=Math.floor(Math.random()*9); moleRender(); $("moleBtn").disabled=true;
+  const end=Date.now()+15000; const iv=setInterval(()=>{ molePos=Math.floor(Math.random()*9); moleRender(); if(Date.now()>end){clearInterval(iv); molePos=-1; moleRender(); sendAction({kind:"mole",score:moleScore});} },700); };
+$("numseqBtn").onclick=()=>sendAction({kind:"numseq",val:$("numseqInput").value.trim()});
+$("sevenNum").onclick=()=>sendAction({kind:"seven",pass:false});
+$("sevenPass").onclick=()=>sendAction({kind:"seven",pass:true});
+$("wordchainBtn").onclick=()=>sendAction({kind:"wordchain",word:$("wordchainInput").value});
 </script>
 </body>
 </html>
