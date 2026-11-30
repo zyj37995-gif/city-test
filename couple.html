@@ -577,13 +577,17 @@ $("createBtn").onclick=()=>{
   peer.on("open",()=>{ state=newState(name,"雨欣"); $("roomCode").textContent=code; $("lobby").classList.add("hidden"); $("wait").classList.remove("hidden");
     $("copyBtn").onclick=()=>{ navigator.clipboard.writeText(location.href.split("?")[0]+" 房间码："+code).then(()=>alert("已复制，发给她吧")); }; });
   peer.on("connection",setupConn);
+  peer.on("disconnected",()=>{ try{peer.reconnect();}catch(e){} });
   peer.on("error",e=>{$("lobbyStatus").textContent="创建失败，换个网络重试："+e.type;});
 };
 $("joinBtn").onclick=()=>{
   const code=$("joinCode").value.trim(); if(code.length!==6){ alert("输入6位房间码"); return; }
   isHost=false; myIdx=1; peer=new Peer({config:{iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"},{urls:"turn:openrelay.metered.ca:80",username:"openrelayproject",credential:"openrelayproject"},{urls:"turn:openrelay.metered.ca:443",username:"openrelayproject",credential:"openrelayproject"},{urls:"turn:openrelay.metered.ca:443?transport=tcp",username:"openrelayproject",credential:"openrelayproject"}]}});
-  peer.on("open",()=>{ setupConn(peer.connect("couple-"+code,{reliable:true})); $("lobbyStatus").textContent="连接中…"; });
-  peer.on("error",e=>{$("lobbyStatus").textContent="连接失败，检查房间码："+e.type;});
+  let tries=0;
+  const tryJoin=()=>{ tries++; setupConn(peer.connect("couple-"+code,{reliable:true})); $("lobbyStatus").textContent="连接中…（第"+tries+"次）"; };
+  peer.on("open",tryJoin);
+  peer.on("disconnected",()=>{ try{peer.reconnect();}catch(e){} });
+  peer.on("error",e=>{ if(e.type==="peer-unavailable"&&tries<5){ setTimeout(tryJoin,2000); } else { $("lobbyStatus").textContent="连接失败，检查房间码："+e.type; } });
 };
 $("gameSel").onchange=e=>sendAction({kind:"switch",game:e.target.value});
 $("modeSel").onchange=e=>sendAction({kind:"mode",mode:e.target.value});
