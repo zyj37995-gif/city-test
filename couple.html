@@ -145,6 +145,12 @@ button:disabled{background:#ccc}
 <option value="lucky">幸运数字</option>
 </optgroup>
 </select>
+<label>模式</label>
+<select id="modeSel">
+<option value="normal">正常</option>
+<option value="light">稍情趣</option>
+<option value="spicy">情趣</option>
+</select>
 </div>
 
 <div id="g-truth" class="card"><div class="big" id="truthText"></div><button id="drawBtn">抽一张</button><div class="log" id="truthLog"></div></div>
@@ -227,6 +233,17 @@ const SENTENCES=["我喜欢你","今天天气真好","我们一起去看海","�
 function newTF(){return [1+Math.floor(Math.random()*9),1+Math.floor(Math.random()*9),1+Math.floor(Math.random()*9),1+Math.floor(Math.random()*9)];}
 function newStroop(){const cols=[["红","#e74c3c"],["蓝","#3498db"],["绿","#2ecc71"],["黄","#f39c12"]];const w=cols[Math.floor(Math.random()*4)];let ink=cols[Math.floor(Math.random()*4)];while(ink[0]===w[0])ink=cols[Math.floor(Math.random()*4)];return {word:w[0],ink:ink[0],color:ink[1]};}
 const WARM=["说一个对方让你心动的瞬间","认真夸对方三句","约定下一次约会去哪","说说你最想和对方一起完成的事","感谢对方做过的一件小事","说出对方最可爱的三个地方","一起选一首属于你们的歌","说说第一次见面时对对方的印象","对方做什么你最有安全感","许一个和对方有关的愿望","说说你最珍惜和对方的哪个回忆","给对方一个大大的拥抱","认真听对方说一分钟不打断","说说你希望我们一年后是什么样","现在为对方做一件小事","说一句一直想说没说出口的话","说说对方哪一点最让你佩服","一起规划一次短途旅行","说说你最想收到对方的什么礼物","看着对方眼睛说我喜欢你"];
+const WHEEL_NORMAL=["唱一句歌","讲个笑话","做十个深蹲","学猫叫","夸对方三句","模仿对方说话","跳个舞","说个绕口令","比心拍照","学狗狗叫","做鬼脸拍照","说十遍对方名字"];
+const WHEEL_SPICY=["亲一下嘴唇","抱抱一分钟不许松手","耳边说句想你","帮对方按摩肩膀和背","对视十秒然后亲一下","撒娇求抱抱","喂对方吃一口东西","贴贴脸拍照","说十遍我喜欢你","牵手散步一圈","额头碰额头说情话","抱着摇一摇哄对方"];
+const DARE_NORMAL=["模仿我说话30秒","给我唱一首歌","发一张自拍","学猫叫","给我跳个舞","给我讲个笑话","做十个深蹲","学我笑","给我比心拍照","学狗狗叫","夸我十句","模仿我生气"];
+const DARE_SPICY=["亲我一下嘴唇","抱我一分钟不许松手","耳边说句想你","给我按摩肩膀和背","对视十秒然后亲一下","撒娇求抱抱","喂我吃一口东西","贴贴脸拍照","说十遍我喜欢你","牵手散步","额头碰额头说情话","抱着摇一摇哄我"];
+const TRUTH_SPICY=["第一次牵手你紧张吗？","你最想我对你做什么？","哪次我最让你心动？","你最想和我去哪过二人世界？","我做什么你最受不了？","你偷偷想过我几次？"];
+const TASKS_NORMAL={3:"唱一句歌",6:"讲个笑话",9:"夸对方三句",12:"做十个深蹲",15:"真心话一题",18:"学猫叫",20:"终点！跳个舞庆祝"};
+const TASKS_SPICY={3:"抱抱一分钟",6:"亲一下嘴唇",9:"耳边说句想你",12:"给对方按摩背",15:"撒娇求抱抱",18:"对视十秒亲一下",20:"终点！亲一下庆祝"};
+function wheelPool(){ if(!state||state.mode==="light") return WHEEL; return state.mode==="spicy"?WHEEL_SPICY:WHEEL_NORMAL; }
+function randWheel(){ const w=wheelPool(); return w[Math.floor(Math.random()*w.length)]; }
+function darePool(){ if(!state||state.mode==="light") return DARE; return state.mode==="spicy"?DARE_SPICY:DARE_NORMAL; }
+function tasksMap(){ if(!state||state.mode==="light") return TASKS; return state.mode==="spicy"?TASKS_SPICY:TASKS_NORMAL; }
 const WHEEL=["抱抱一分钟","亲一下","说十遍想你","给对方按摩肩膀","撒娇说话一分钟","对视十秒","牵手","说一句土味情话","学猫叫","唱一句情歌","比心拍照","夸对方十句","耳边说句悄悄话","贴贴脸","闻闻对方头发","帮对方整理头发","手牵手一分钟","喂对方吃一口东西","抱着摇一摇","额头碰额头"];
 const SYNCQ=[["更喜欢哪种约会？",["看电影","逛街","吃饭","宅家"]],["奶茶选哪个？",["珍珠奶茶","果茶","咖啡","柠檬水"]],["周末想干嘛？",["睡懒觉","出去玩","打游戏","看剧"]],["最想去哪旅游？",["海边","山里","古镇","大城市"]],["我生气时你会？",["哄我","讲道理","买好吃的","抱抱"]],["最喜欢的季节？",["春","夏","秋","冬"]]];
 const MEM=["🍎","🍌","🍇","🍓","🍑","🍒"];
@@ -234,7 +251,7 @@ const MEM=["🍎","🍌","🍇","🍓","🍑","🍒"];
 function shuffled(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function newQuiz(){const a=2+Math.floor(Math.random()*20),b=2+Math.floor(Math.random()*20),op=Math.random()<0.5?"+":"×";return {q:a+" "+op+" "+b+" = ?",ans:op==="+"?a+b:a*b};}
 function newState(p1,p2){
-  return {players:[p1,p2],turn:0,game:"truth",
+  return {players:[p1,p2],turn:0,game:"truth",mode:"normal",
     truth:{text:"轮到你时点下面抽牌",used:[],log:""},
     chess:{pos:[0,0],dice:"🎲",log:"",winner:null},
     jump:{score:[0,0],round:[0,0],text:"按住按钮蓄力，松开起跳",log:""},
@@ -272,14 +289,15 @@ function applyAction(a,fromIdx){
   if(!state) return;
   if(a.kind==="restart"){ state=newState(state.players[0],state.players[1]); sync(); return; }
   if(a.kind==="switch"){ state.game=a.game; sync(); return; }
+  if(a.kind==="mode"){ state.mode=a.mode; sync(); return; }
   // simultaneous games
   if(a.kind==="rps"){
     state.rps.picks[fromIdx]=a.pick;
     if(state.rps.picks[0]&&state.rps.picks[1]){
       const [x,y]=state.rps.picks; const win={"✊":"✌️","✌️":"✋","✋":"✊"};
       let res="平局";
-      if(win[x]===y){res=state.players[0]+" 赢了，"+state.players[1]+" 做个小任务："+WHEEL[Math.floor(Math.random()*WHEEL.length)]; state.rps.score[0]++;}
-      else if(win[y]===x){res=state.players[1]+" 赢了，"+state.players[0]+" 做个小任务："+WHEEL[Math.floor(Math.random()*WHEEL.length)]; state.rps.score[1]++;}
+      if(win[x]===y){res=state.players[0]+" 赢了，"+state.players[1]+" 做个小任务："+randWheel(); state.rps.score[0]++;}
+      else if(win[y]===x){res=state.players[1]+" 赢了，"+state.players[0]+" 做个小任务："+randWheel(); state.rps.score[1]++;}
       state.rps.text=state.players[0]+" "+x+" vs "+y+" "+state.players[1]+"："+res;
       state.rps.log="比分 "+state.rps.score[0]+" : "+state.rps.score[1];
       state.rps.picks=[null,null];
@@ -330,7 +348,7 @@ function applyAction(a,fromIdx){
   }
   if(fromIdx!==state.turn) return;
   if(a.kind==="draw"){
-    const all=[...TRUTH.map(t=>({k:"真心话",t})),...DARE.map(t=>({k:"大冒险",t}))];
+    const all=[...(state.mode==="spicy"?[...TRUTH,...TRUTH_SPICY]:TRUTH).map(t=>({k:"真心话",t})),...darePool().map(t=>({k:"大冒险",t}))];
     const pool=all.filter((_,i)=>!state.truth.used.includes(i));
     if(!pool.length){ state.truth.text="牌抽完了，重开一局吧"; sync(); return; }
     const pick=pool[Math.floor(Math.random()*pool.length)];
@@ -344,7 +362,7 @@ function applyAction(a,fromIdx){
     state.chess.dice="🎲 "+d;
     let p=state.chess.pos[state.turn]+d; if(p>20)p=20-(p-20);
     state.chess.pos[state.turn]=p;
-    state.chess.log=state.players[state.turn]+" 掷了"+d+"，到第"+p+"格"+(TASKS[p]?"："+TASKS[p]:"");
+    state.chess.log=state.players[state.turn]+" 掷了"+d+"，到第"+p+"格"+(tasksMap()[p]?"："+tasksMap()[p]:"");
     if(p===20){ state.chess.winner=state.turn; state.chess.log="🏆 "+state.players[state.turn]+" 赢了！"; }
     if(d!==6) state.turn=1-state.turn;
     sync();
@@ -375,14 +393,14 @@ function applyAction(a,fromIdx){
     if(state.ttt.cells[a.i]||state.ttt.winner!==null) return;
     state.ttt.cells[a.i]=state.turn===0?"❌":"⭕";
     const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-    for(const L of lines){ if(L.every(i=>state.ttt.cells[i]===state.ttt.cells[a.i])){ state.ttt.winner=state.turn; state.ttt.text="🏆 "+state.players[state.turn]+" 赢了！输的人："+WHEEL[Math.floor(Math.random()*WHEEL.length)]; } }
+    for(const L of lines){ if(L.every(i=>state.ttt.cells[i]===state.ttt.cells[a.i])){ state.ttt.winner=state.turn; state.ttt.text="🏆 "+state.players[state.turn]+" 赢了！输的人："+randWheel(); } }
     if(state.ttt.winner===null&&state.ttt.cells.every(c=>c)) state.ttt.text="平局，重开一局";
     state.turn=1-state.turn; sync();
   }
   if(a.kind==="bomb"){
     if(state.bomb.over||state.bomb.picked.includes(a.n)) return;
     state.bomb.picked.push(a.n);
-    if(a.n===state.bomb.bomb){ state.bomb.over=true; state.bomb.text="💥 "+state.players[state.turn]+" 踩中炸弹输了！惩罚："+WHEEL[Math.floor(Math.random()*WHEEL.length)]; }
+    if(a.n===state.bomb.bomb){ state.bomb.over=true; state.bomb.text="💥 "+state.players[state.turn]+" 踩中炸弹输了！惩罚："+randWheel(); }
     else state.bomb.text=state.players[state.turn]+" 选了 "+a.n+"，安全，继续";
     state.turn=1-state.turn; sync();
   }
@@ -444,7 +462,7 @@ function applyAction(a,fromIdx){
     if(state.seven.over) return;
     const n=state.seven.n; const needPass=String(n).includes("7")||n%7===0;
     if((a.pass&&needPass)||(!a.pass&&!needPass)){ state.seven.text="第 "+n+" 个，"+state.players[state.turn]+" "+(a.pass?"过":"报数")+" 对了，继续"; state.seven.n++; }
-    else { state.seven.over=true; state.seven.text="❌ "+state.players[state.turn]+" 错了！第"+n+"个应该"+(needPass?"说过":"报数")+"，输的人："+WHEEL[Math.floor(Math.random()*WHEEL.length)]; }
+    else { state.seven.over=true; state.seven.text="❌ "+state.players[state.turn]+" 错了！第"+n+"个应该"+(needPass?"说过":"报数")+"，输的人："+randWheel(); }
     state.turn=1-state.turn; sync();
   }
   if(a.kind==="wordchain"){
@@ -467,7 +485,7 @@ function applyAction(a,fromIdx){
     g.cells[a.i]=state.turn===0?"⚫":"⚪";
     const x=a.i%9,y=Math.floor(a.i/9),me=g.cells[a.i];
     const dirs=[[1,0],[0,1],[1,1],[1,-1]];
-    for(const [dx,dy] of dirs){ let c=1; for(const sgn of [1,-1]){ let nx=x+dx*sgn,ny=y+dy*sgn; while(nx>=0&&nx<9&&ny>=0&&ny<9&&g.cells[ny*9+nx]===me){c++;nx+=dx*sgn;ny+=dy*sgn;} } if(c>=5){ g.winner=state.turn; g.text="🏆 "+state.players[state.turn]+" 五子连珠赢了！输的人："+WHEEL[Math.floor(Math.random()*WHEEL.length)]; } }
+    for(const [dx,dy] of dirs){ let c=1; for(const sgn of [1,-1]){ let nx=x+dx*sgn,ny=y+dy*sgn; while(nx>=0&&nx<9&&ny>=0&&ny<9&&g.cells[ny*9+nx]===me){c++;nx+=dx*sgn;ny+=dy*sgn;} } if(c>=5){ g.winner=state.turn; g.text="🏆 "+state.players[state.turn]+" 五子连珠赢了！输的人："+randWheel(); } }
     state.turn=1-state.turn; sync();
   }
   if(a.kind==="tf"){
@@ -515,7 +533,7 @@ function applyAction(a,fromIdx){
     state.turn=1-state.turn; sync();
   }
   if(a.kind==="wheel"){
-    state.wheel.text="🎡 "+state.players[state.turn]+" 抽到："+WHEEL[Math.floor(Math.random()*WHEEL.length)];
+    state.wheel.text="🎡 "+state.players[state.turn]+" 抽到："+randWheel();
     state.turn=1-state.turn; sync();
   }
 }
@@ -525,13 +543,13 @@ function render(){
   $("p1name").textContent=state.players[0]; $("p2name").textContent=state.players[1];
   const mine=state.turn===myIdx;
   $("turnText").textContent=mine?"轮到你啦 👇":"轮到 "+state.players[state.turn]+"，等她操作…";
-  $("gameSel").value=state.game;
+  $("gameSel").value=state.game; $("modeSel").value=state.mode||"normal";
   ["truth","chess","jump","rps","dice","ttt","bomb","guess","memory","quiz","sync","idiom","wheel","reaction","mole","numseq","seven","wordchain","emoji","know","lucky","draw","gomoku","tf","coin","stroop","typing","trivia","warm"].forEach(g=>$("g-"+g).classList.toggle("hidden",state.game!==g));
   $("truthText").textContent=state.truth.text; $("truthLog").textContent=state.truth.log; $("drawBtn").disabled=!mine;
   $("diceText").textContent=state.chess.dice; $("chessLog").textContent=state.chess.log; $("rollBtn").disabled=!mine||state.chess.winner!==null;
   const board=$("board"); board.innerHTML="";
   for(let i=1;i<=20;i++){ const row=Math.floor((i-1)/5); let col=(i-1)%5; if(row%2===1)col=4-col;
-    const cell=document.createElement("div"); cell.className="cell"+(TASKS[i]?" task":""); cell.style.order=row*5+col;
+    const cell=document.createElement("div"); cell.className="cell"+(tasksMap()[i]?" task":""); cell.style.order=row*5+col;
     let icons=""; if(state.chess.pos[0]===i)icons+="💙"; if(state.chess.pos[1]===i)icons+="💗";
     cell.innerHTML="<div>"+i+"</div><div class='p'>"+icons+"</div><div>"+(TASKS[i]||"")+"</div>"; board.appendChild(cell); }
   $("jumpText").textContent=state.jump.text; $("jumpLog").textContent=state.jump.log;
@@ -602,6 +620,7 @@ $("joinBtn").onclick=()=>{
   peer.on("error",e=>{$("lobbyStatus").textContent="连接失败，检查房间码："+e.type;});
 };
 $("gameSel").onchange=e=>sendAction({kind:"switch",game:e.target.value});
+$("modeSel").onchange=e=>sendAction({kind:"mode",mode:e.target.value});
 $("drawBtn").onclick=()=>sendAction({kind:"draw"});
 $("rollBtn").onclick=()=>sendAction({kind:"roll"});
 $("restartBtn").onclick=()=>sendAction({kind:"restart"});
