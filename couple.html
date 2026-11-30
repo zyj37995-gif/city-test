@@ -560,48 +560,35 @@ function render(){
   const tro=$("triviaOpts"); tro.innerHTML=""; TRIVIA[state.trivia.qi][1].forEach(o=>{const b=document.createElement("button"); b.textContent=o; b.disabled=!mine; b.onclick=()=>sendAction({kind:"trivia",pick:o}); tro.appendChild(b);});
 }
 
-const ICE=[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"},{urls:"turn:openrelay.metered.ca:80",username:"openrelayproject",credential:"openrelayproject"},{urls:"turn:openrelay.metered.ca:443",username:"openrelayproject",credential:"openrelayproject"},{urls:"turn:openrelay.metered.ca:443?transport=tcp",username:"openrelayproject",credential:"openrelayproject"}];
-function wireDC(dc){
-  conn={open:false,send(o){ if(dc.readyState==="open") dc.send(JSON.stringify(o)); }};
-  dc.onopen=()=>{ conn.open=true; if(!isHost){ conn.send({type:"hello",name:$("myName").value||"雨欣"}); $("lobbyStatus").textContent="已连接，等房主开始…"; } };
-  dc.onmessage=e=>{ let data; try{data=JSON.parse(e.data);}catch(err){return;}
-    if(data.type==="state"){ state=data.state; $("lobby").classList.add("hidden"); $("wait").classList.add("hidden"); $("game").classList.remove("hidden"); render(); }
-    if(data.type==="action"&&isHost){ applyAction(data.action,1); }
-    if(data.type==="hello"&&isHost){ state=newState(state?state.players[0]:$("myName").value||"幻花吟", data.name||"雨欣"); $("wait").classList.add("hidden"); $("game").classList.remove("hidden"); sync(); }
-  };
-  dc.onclose=()=>alert("对方断开了");
-}
+let mc=null, roomBase="";
 function mqttClient(){ return mqtt.connect("wss://broker.emqx.io:8084/mqtt",{clientId:"couple_"+Math.random().toString(16).slice(2,10),clean:true,connectTimeout:8000,reconnectPeriod:2000}); }
+function handleData(data){
+  if(data.type==="state"){ state=data.state; $("lobby").classList.add("hidden"); $("wait").classList.add("hidden"); $("game").classList.remove("hidden"); render(); }
+  if(data.type==="action"&&isHost){ applyAction(data.action,1); }
+  if(data.type==="hello"&&isHost){ state=newState(state?state.players[0]:$("myName").value||"幻花吟", data.name||"雨欣"); $("wait").classList.add("hidden"); $("game").classList.remove("hidden"); sync(); }
+}
+function wireMQTT(){
+  conn={open:false,send(o){ if(mc&&mc.connected){ const topic=roomBase+(o.type==="state"?"/state":o.type==="hello"?"/hello":"/action"); mc.publish(topic,JSON.stringify(o)); } }};
+}
 $("createBtn").onclick=()=>{
   const name=$("myName").value.trim()||"幻花吟";
   const code=String(Math.floor(100000+Math.random()*900000));
-  isHost=true; myIdx=0;
+  isHost=true; myIdx=0; roomBase="couple-game/"+code;
   state=newState(name,"雨欣"); $("roomCode").textContent=code; $("lobby").classList.add("hidden"); $("wait").classList.remove("hidden");
   $("copyBtn").onclick=()=>{ navigator.clipboard.writeText(location.href.split("?")[0]+" 房间码："+code).then(()=>alert("已复制，发给她吧")); };
-  const pc=new RTCPeerConnection({iceServers:ICE});
-  const dc=pc.createDataChannel("game"); wireDC(dc);
-  const mc=mqttClient(); const base="couple-game/"+code;
-  mc.on("connect",async()=>{ mc.subscribe(base+"/answer"); mc.subscribe(base+"/ice-guest");
-    const offer=await pc.createOffer(); await pc.setLocalDescription(offer);
-    mc.publish(base+"/offer",JSON.stringify(pc.localDescription),{retain:true}); });
-  pc.onicecandidate=e=>{ if(e.candidate) mc.publish(base+"/ice-host",JSON.stringify(e.candidate)); };
-  mc.on("message",async(t,m)=>{ const s=m.toString();
-    if(t===base+"/answer"){ try{ await pc.setRemoteDescription(JSON.parse(s)); }catch(err){} }
-    if(t===base+"/ice-guest"){ try{ await pc.addIceCandidate(JSON.parse(s)); }catch(err){} } });
+  mc=mqttClient(); wireMQTT();
+  mc.on("connect",()=>{ conn.open=true; mc.subscribe(roomBase+"/action"); mc.subscribe(roomBase+"/hello"); });
+  mc.on("message",(t,m)=>{ try{ handleData(JSON.parse(m.toString())); }catch(e){} });
   mc.on("error",()=>{});
 };
 $("joinBtn").onclick=()=>{
   const code=$("joinCode").value.trim(); if(code.length!==6){ alert("输入6位房间码"); return; }
-  isHost=false; myIdx=1; $("lobbyStatus").textContent="连接中…";
-  const pc=new RTCPeerConnection({iceServers:ICE});
-  pc.ondatachannel=e=>wireDC(e.channel);
-  const mc=mqttClient(); const base="couple-game/"+code; let answered=false;
-  mc.on("connect",()=>{ mc.subscribe(base+"/offer"); mc.subscribe(base+"/ice-host"); });
-  pc.onicecandidate=e=>{ if(e.candidate) mc.publish(base+"/ice-guest",JSON.stringify(e.candidate)); };
-  mc.on("message",async(t,m)=>{ const s=m.toString();
-    if(t===base+"/offer"&&!answered){ answered=true; try{ await pc.setRemoteDescription(JSON.parse(s)); const ans=await pc.createAnswer(); await pc.setLocalDescription(ans); mc.publish(base+"/answer",JSON.stringify(pc.localDescription)); }catch(err){} }
-    if(t===base+"/ice-host"){ try{ await pc.addIceCandidate(JSON.parse(s)); }catch(err){} } });
-  setTimeout(()=>{ if(!conn||!conn.open) $("lobbyStatus").textContent="还没连上，确认房主已创建房间且页面开着，再点一次加入"; },12000);
+  isHost=false; myIdx=1; roomBase="couple-game/"+code; $("lobbyStatus").textContent="连接中…";
+  mc=mqttClient(); wireMQTT();
+  mc.on("connect",()=>{ conn.open=true; mc.subscribe(roomBase+"/state"); conn.send({type:"hello",name:$("myName").value||"雨欣"}); $("lobbyStatus").textContent="已连接，等房主开始…"; });
+  mc.on("message",(t,m)=>{ try{ handleData(JSON.parse(m.toString())); }catch(e){} });
+  mc.on("error",()=>{ $("lobbyStatus").textContent="连接服务器失败，换个网络重试"; });
+  setTimeout(()=>{ if(!state) $("lobbyStatus").textContent="还没连上，确认房主已创建房间且页面开着，再点一次加入"; },15000);
 };
 $("gameSel").onchange=e=>sendAction({kind:"switch",game:e.target.value});
 $("modeSel").onchange=e=>sendAction({kind:"mode",mode:e.target.value});
